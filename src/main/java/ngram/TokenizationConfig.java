@@ -153,13 +153,22 @@ public class TokenizationConfig {
     }
 
     /**
-     * 한글 자모 분해 + Character 2-3 gram
+     * 한글 자모 분해 + Character 3-4 gram (기본)
+     * - 2-gram은 너무 흔해서 검색 성능 저하
+     * - 3-gram부터 의미있는 매칭
      */
     public static TokenizationConfig koreanJamo() {
+        return koreanJamo(3, 4);
+    }
+
+    /**
+     * 한글 자모 분해 + Character n-gram (커스텀 범위)
+     */
+    public static TokenizationConfig koreanJamo(int minGram, int maxGram) {
         return new Builder()
                 .unit(TokenizationUnit.CHARACTER)
                 .whitespace(WhitespaceHandling.REMOVE)
-                .gramRange(2, 3)
+                .gramRange(minGram, maxGram)
                 .decompose(true)
                 .build();
     }

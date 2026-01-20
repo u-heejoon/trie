@@ -11,7 +11,7 @@ public class NgramExtractor {
     }
 
     /**
-     * 문장에서 모든 N-gram 토큰 추출
+     * 문장에서 모든 N-gram 토큰 추출 (자모 분해만, 초성 제외)
      *
      * @param text 원본 텍스트
      * @return N-gram 집합
@@ -28,6 +28,32 @@ public class NgramExtractor {
         };
     }
 
+    /**
+     * 초성 N-gram만 추출 (초성 전용 인덱스용)
+     */
+    public Set<String> extractChosung(String text) {
+        if (text == null || text.isEmpty() || !config.isDecompose()) {
+            return Collections.emptySet();
+        }
+
+        String processed = preprocessText(text);
+        String chosungOnly = KoreanUtils.extractChosung(processed);
+
+        Set<String> ngrams = new HashSet<>();
+        addNgrams(ngrams, chosungOnly);
+        return ngrams;
+    }
+
+    /**
+     * 검색어가 초성으로만 구성되어 있는지 확인
+     */
+    public boolean isChosungQuery(String text) {
+        if (text == null || text.isEmpty()) {
+            return false;
+        }
+        return KoreanUtils.isChosungOnly(preprocessText(text));
+    }
+
     // ========================================
     // 문자 단위 N-gram
     // ========================================
@@ -37,13 +63,9 @@ public class NgramExtractor {
         Set<String> ngrams = new HashSet<>();
 
         if (config.isDecompose()) {
-            // 1. 완전 자모 분해 n-gram 생성
+            // 완전 자모 분해 n-gram만 생성 (초성은 별도 인덱스)
             String decomposed = KoreanUtils.decomposeToJamo(processed);
             addNgrams(ngrams, decomposed);
-
-            // 2. 초성만 추출한 n-gram도 추가 생성 (초성 검색 지원)
-            String chosungOnly = KoreanUtils.extractChosung(processed);
-            addNgrams(ngrams, chosungOnly);
         } else {
             addNgrams(ngrams, processed);
         }
